@@ -1,4 +1,5 @@
 import React from 'react';
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import {
   ArrowUp,
   BadgeCheck,
@@ -54,10 +55,10 @@ const images = {
 };
 
 const navItems = [
-  ['Fasilitas', '#fasilitas'],
-  ['Katalog Kamar', '#katalog'],
-  ['Lokasi Utama', '#lokasi'],
-  ['Peraturan', '#peraturan']
+  { label: 'Fasilitas', section: 'fasilitas', to: { pathname: '/', search: '?section=fasilitas' } },
+  { label: 'Katalog Kamar', page: 'catalog', to: '/katalog' },
+  { label: 'Lokasi Utama', page: 'location', to: '/lokasi' },
+  { label: 'Peraturan', page: 'rules', to: '/peraturan' }
 ];
 
 const facilities = [
@@ -289,10 +290,10 @@ const footerLinks = [
   {
     title: 'Jelajahi',
     links: [
-      ['Fasilitas', '#fasilitas'],
-      ['Katalog Kamar', '#katalog'],
-      ['Lokasi Utama', '#lokasi'],
-      ['Peraturan Hunian', '#peraturan']
+      ['Fasilitas', { pathname: '/', search: '?section=fasilitas' }],
+      ['Katalog Kamar', '/katalog'],
+      ['Lokasi Utama', '/lokasi'],
+      ['Peraturan Hunian', '/peraturan']
     ]
   },
   {
@@ -300,14 +301,34 @@ const footerLinks = [
     links: [
       ['Tanya Ketersediaan', whatsappUrl('Halo PremKOS, saya ingin bertanya tentang ketersediaan kamar.')],
       ['Jadwalkan Survey', whatsappUrl('Halo PremKOS, saya ingin jadwalkan survey kamar.')],
-      ['Kebijakan Privasi', '#peraturan'],
-      ['Syarat & Ketentuan', '#peraturan']
+      ['Kebijakan Privasi', '/peraturan'],
+      ['Syarat & Ketentuan', '/peraturan']
     ]
   }
 ];
 
 function whatsappUrl(message) {
   return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+}
+
+function isExternalLink(to) {
+  return typeof to === 'string' && /^(https?:|mailto:|tel:)/.test(to);
+}
+
+function SmartLink({ to, children, ...props }) {
+  if (isExternalLink(to)) {
+    return (
+      <a href={to} {...props}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={to} {...props}>
+      {children}
+    </Link>
+  );
 }
 
 function useRevealAnimations(pageKey) {
@@ -343,39 +364,37 @@ function useRevealAnimations(pageKey) {
   }, [pageKey]);
 }
 
-function Header({ currentPage, currentHash }) {
+function Header({ currentPage, currentSection }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   React.useEffect(() => {
     setIsMobileMenuOpen(false);
-  }, [currentHash, currentPage]);
+  }, [currentSection, currentPage]);
 
-  const isNavActive = (href) =>
-    (href === '#katalog' && currentPage === 'catalog') ||
-    (href === '#lokasi' && currentPage === 'location') ||
-    (href === '#peraturan' && currentPage === 'rules') ||
-    (currentPage === 'landing' && currentHash === href);
+  const isNavActive = (item) =>
+    (item.page && currentPage === item.page) ||
+    (item.section && currentPage === 'landing' && currentSection === item.section);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line/80 bg-paper/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
-        <a href="#home" className="text-xl font-semibold tracking-normal text-ink">
+        <Link to="/" className="text-xl font-semibold tracking-normal text-ink">
           PremKOS
-        </a>
+        </Link>
         <nav className="hidden items-center gap-9 text-sm font-medium text-[#4c535b] md:flex">
-          {navItems.map(([label, href]) => {
-            const isActive = isNavActive(href);
+          {navItems.map((item) => {
+            const isActive = isNavActive(item);
 
             return (
-              <a
-                key={label}
-                href={href}
+              <Link
+                key={item.label}
+                to={item.to}
                 className={`border-b-2 py-5 transition hover:text-forest ${
                   isActive ? 'border-forest text-forest' : 'border-transparent'
                 }`}
               >
-                {label}
-              </a>
+                {item.label}
+              </Link>
             );
           })}
         </nav>
@@ -404,20 +423,20 @@ function Header({ currentPage, currentHash }) {
       >
         <div className="pb-5 pt-3">
           <nav className="space-y-1 text-sm font-semibold text-[#4c535b]" aria-hidden={!isMobileMenuOpen}>
-            {navItems.map(([label, href]) => {
-              const isActive = isNavActive(href);
+            {navItems.map((item) => {
+              const isActive = isNavActive(item);
 
               return (
-                <a
-                  key={label}
-                  href={href}
+                <Link
+                  key={item.label}
+                  to={item.to}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex min-h-11 items-center rounded-md px-3 transition ${
                     isActive ? 'bg-[#d8eee7] text-forest' : 'hover:bg-white hover:text-forest'
                   }`}
                 >
-                  {label}
-                </a>
+                  {item.label}
+                </Link>
               );
             })}
           </nav>
@@ -946,12 +965,12 @@ function RulesFaqPage() {
 function Footer({ currentPage }) {
   const topTarget =
     currentPage === 'catalog'
-      ? '#katalog'
+      ? '/katalog'
       : currentPage === 'location'
-        ? '#lokasi'
+        ? '/lokasi'
         : currentPage === 'rules'
-          ? '#peraturan'
-          : '#home';
+          ? '/peraturan'
+          : '/';
   const contactItems = [
     {
       icon: MapPin,
@@ -980,8 +999,8 @@ function Footer({ currentPage }) {
   ];
 
   const socialLinks = [
-    ['Instagram', Instagram, '#home'],
-    ['LinkedIn', Linkedin, '#home'],
+    ['Instagram', Instagram, '/'],
+    ['LinkedIn', Linkedin, '/'],
     ['WhatsApp', MessageCircle, whatsappUrl('Halo PremKOS, saya ingin konsultasi hunian.')]
   ];
 
@@ -1010,36 +1029,36 @@ function Footer({ currentPage }) {
               <MessageCircle className="h-4 w-4" />
               Cek Kamar via WhatsApp
             </a>
-            <a
-              href="#katalog"
+            <Link
+              to="/katalog"
               className="button-pop inline-flex min-h-12 w-full items-center justify-center rounded-md border border-white/20 px-5 py-3 text-sm font-bold text-white hover:border-mint hover:text-mint sm:w-auto"
             >
               Lihat Katalog
-            </a>
+            </Link>
           </div>
         </div>
 
         <div className="grid gap-9 py-10 sm:gap-10 sm:py-12 md:grid-cols-2 lg:grid-cols-[1.2fr_0.7fr_0.8fr_1.15fr]" data-animate="rise">
           <div>
-            <a href="#home" className="inline-flex items-center text-2xl font-bold text-white">
+            <Link to="/" className="inline-flex items-center text-2xl font-bold text-white">
               PremKOS
-            </a>
+            </Link>
             <p className="mt-5 max-w-sm text-sm leading-7 text-[#91a2b4]">
               Co-living premium untuk profesional dan mahasiswa urban yang membutuhkan akses cepat, fasilitas lengkap, dan standar kenyamanan harian.
             </p>
             <div className="mt-6 flex gap-3">
               {socialLinks.map(([label, Icon, href]) => (
-                <a
+                <SmartLink
                   key={label}
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                  to={href}
+                  target={isExternalLink(href) ? '_blank' : undefined}
+                  rel={isExternalLink(href) ? 'noreferrer' : undefined}
                   aria-label={label}
                   title={label}
                   className="flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-white transition hover:border-mint hover:bg-mint hover:text-white"
                 >
                   <Icon className="h-4 w-4" />
-                </a>
+                </SmartLink>
               ))}
             </div>
           </div>
@@ -1049,15 +1068,15 @@ function Footer({ currentPage }) {
               <h3 className="text-sm font-bold text-white">{group.title}</h3>
               <div className="mt-5 space-y-3">
                 {group.links.map(([label, href]) => (
-                  <a
+                  <SmartLink
                     key={label}
-                    href={href}
-                    target={href.startsWith('http') ? '_blank' : undefined}
-                    rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                    to={href}
+                    target={isExternalLink(href) ? '_blank' : undefined}
+                    rel={isExternalLink(href) ? 'noreferrer' : undefined}
                     className="block text-sm transition hover:text-mint"
                   >
                     {label}
-                  </a>
+                  </SmartLink>
                 ))}
               </div>
             </div>
@@ -1067,11 +1086,11 @@ function Footer({ currentPage }) {
             <h3 className="text-sm font-bold text-white">Kontak & Lokasi</h3>
             <div className="mt-5 space-y-4">
               {contactItems.map(({ icon: Icon, title, text, href }) => (
-                <a
+                <SmartLink
                   key={title}
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                  to={href}
+                  target={isExternalLink(href) ? '_blank' : undefined}
+                  rel={isExternalLink(href) ? 'noreferrer' : undefined}
                   className="flex gap-3 text-sm transition hover:text-white"
                 >
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/[0.06] text-mint">
@@ -1081,7 +1100,7 @@ function Footer({ currentPage }) {
                     <span className="block font-semibold text-white">{title}</span>
                     <span className="mt-1 block leading-6 text-[#91a2b4]">{text}</span>
                   </span>
-                </a>
+                </SmartLink>
               ))}
             </div>
           </div>
@@ -1091,12 +1110,12 @@ function Footer({ currentPage }) {
           <p>© 2024 PremKOS. Premium Co-living Experience.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <span>Kenyamanan premium di lokasi strategis</span>
-            <a href={topTarget} className="inline-flex items-center gap-2 font-semibold text-white transition hover:text-mint">
+            <Link to={topTarget} className="inline-flex items-center gap-2 font-semibold text-white transition hover:text-mint">
               Kembali ke atas
               <span className="flex h-7 w-7 items-center justify-center rounded-md bg-white/[0.06] text-mint" aria-hidden="true">
                 <ArrowUp className="h-4 w-4" />
               </span>
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -1104,24 +1123,16 @@ function Footer({ currentPage }) {
   );
 }
 
-function getCurrentHash() {
-  if (typeof window === 'undefined') {
-    return '#home';
-  }
-
-  return window.location.hash || '#home';
-}
-
-function getPageFromHash(hash) {
-  if (hash === '#katalog') {
+function getPageFromPathname(pathname) {
+  if (pathname === '/katalog') {
     return 'catalog';
   }
 
-  if (hash === '#lokasi') {
+  if (pathname === '/lokasi') {
     return 'location';
   }
 
-  if (hash === '#peraturan') {
+  if (pathname === '/peraturan') {
     return 'rules';
   }
 
@@ -1140,44 +1151,48 @@ function LandingPage() {
   );
 }
 
-export default function App() {
-  const [currentHash, setCurrentHash] = React.useState(getCurrentHash);
-  const currentPage = getPageFromHash(currentHash);
-  useRevealAnimations(currentPage);
+function AppShell() {
+  const location = useLocation();
+  const currentPage = getPageFromPathname(location.pathname);
+  const currentSection = new URLSearchParams(location.search).get('section');
+
+  useRevealAnimations(`${location.pathname}${location.search}`);
 
   React.useEffect(() => {
-    const syncHash = () => {
-      setCurrentHash(getCurrentHash());
-    };
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = prefersReducedMotion ? 'auto' : 'smooth';
 
-    syncHash();
-    window.addEventListener('hashchange', syncHash);
-
-    return () => window.removeEventListener('hashchange', syncHash);
-  }, []);
-
-  React.useEffect(() => {
     window.requestAnimationFrame(() => {
-      if (currentHash === '#home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (location.pathname === '/' && currentSection) {
+        document.getElementById(currentSection)?.scrollIntoView({ behavior, block: 'start' });
         return;
       }
 
-      const target = document.querySelector(currentHash);
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo({ top: 0, behavior });
     });
-  }, [currentHash, currentPage]);
+  }, [location.pathname, location.search, currentSection]);
 
   return (
     <div className="min-h-screen bg-paper">
-      <Header currentHash={currentHash} currentPage={currentPage} />
+      <Header currentPage={currentPage} currentSection={currentSection} />
       <main>
-        {currentPage === 'catalog' && <CatalogPage />}
-        {currentPage === 'location' && <LocationPage />}
-        {currentPage === 'rules' && <RulesFaqPage />}
-        {currentPage === 'landing' && <LandingPage />}
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/katalog" element={<CatalogPage />} />
+          <Route path="/lokasi" element={<LocationPage />} />
+          <Route path="/peraturan" element={<RulesFaqPage />} />
+          <Route path="*" element={<LandingPage />} />
+        </Routes>
       </main>
       <Footer currentPage={currentPage} />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <AppShell />
+    </HashRouter>
   );
 }
