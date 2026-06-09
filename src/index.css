@@ -1,0 +1,242 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f9f8f6;
+  color: #101114;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-grid {
+  background-color: #f3f2ef;
+  background-image: radial-gradient(#c8c6bf 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.hero-image {
+  background-position: center;
+  background-size: cover;
+}
+
+.location-map-canvas {
+  background-color: #e8e1d7;
+  background-image:
+    linear-gradient(90deg, rgba(179, 174, 162, 0.34) 1px, transparent 1px),
+    linear-gradient(rgba(179, 174, 162, 0.34) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+[data-animate] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-animate='slide-left'] {
+  transform: translate3d(28px, 0, 0);
+}
+
+[data-animate='slide-right'] {
+  transform: translate3d(-28px, 0, 0);
+}
+
+[data-animate='scale'] {
+  transform: scale(0.96);
+}
+
+[data-animate].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.interactive-card {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.button-pop {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.mobile-menu-button {
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.mobile-menu-button:active {
+  transform: scale(0.96);
+}
+
+.animate-menu-icon {
+  animation: menu-icon-pop 180ms ease-out;
+}
+
+.mobile-menu-panel {
+  display: grid;
+  overflow: hidden;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: grid-template-rows, opacity, transform;
+}
+
+.mobile-menu-panel > div {
+  min-height: 0;
+}
+
+.mobile-menu-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.mobile-menu-closed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  pointer-events: none;
+}
+
+.mobile-menu-open nav > a,
+.mobile-menu-open nav + a {
+  animation: menu-item-in 240ms ease-out both;
+}
+
+.mobile-menu-open nav > a:nth-child(1) {
+  animation-delay: 25ms;
+}
+
+.mobile-menu-open nav > a:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.mobile-menu-open nav > a:nth-child(3) {
+  animation-delay: 85ms;
+}
+
+.mobile-menu-open nav > a:nth-child(4) {
+  animation-delay: 115ms;
+}
+
+.mobile-menu-open nav + a {
+  animation-delay: 145ms;
+}
+
+.float-soft {
+  animation: float-soft 8s ease-in-out infinite;
+}
+
+.pin-pulse {
+  animation: pin-pulse 2.6s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .interactive-card:hover {
+    transform: translate3d(0, -5px, 0);
+    box-shadow: 0 18px 36px rgba(16, 17, 20, 0.12);
+  }
+
+  .button-pop:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes menu-icon-pop {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(0.78);
+  }
+
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes menu-item-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pin-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 10px 12px rgba(4, 93, 69, 0.22));
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    filter: drop-shadow(0 18px 18px rgba(4, 93, 69, 0.3));
+    transform: translate3d(0, -4px, 0) scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-animate] {
+    opacity: 1;
+    transform: none;
+  }
+}
